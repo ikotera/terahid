@@ -1,0 +1,12 @@
+[package]
+name = "terahid-core"
+description = "terahid の GUI・OS に依存しないコア（設定のモデル・リマップの規則・ジェスチャー認識。PLAN.md §8）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

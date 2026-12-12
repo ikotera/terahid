@@ -1,0 +1,62 @@
+# terahid の GitHub Actions ワークフロー（雛形: dotfiles/shared-references/dev/templates/build-macos.yml、
+# 方針: shared-references/dev/public-repo-and-ci.md）。
+#
+# いまは GUI が無いので、テストと clippy だけを走らせる。
+# .app の組み立て（scripts/bundle.sh・リリースビルド・成果物の upload）は、S0 で GUI の技術を決めた後に足す
+# （PLAN.md §1.3・§8）。
+#
+# action のバージョンは 2026-12-11 に `gh api repos/<owner>/<repo>/releases/latest` で確認したメジャー版。
+# 供給網攻撃への備えを強めるときは、タグをコミット SHA に固定する:
+#   gh api repos/actions/checkout/commits/v7 --jq .sha   # 得た SHA を `uses: actions/checkout@<SHA> # v7` の形で書く
+name: build-macos
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**/*.md"
+      - "docs/**"
+      - "LICENSE*"
+      - ".gitignore"
+    tags: ["v*"]
+
+# 既定は読み取りだけ。書き込みが要るジョブにだけ、そのジョブの中で足す
+permissions:
+  contents: read
+
+# 同じ ref の古い実行は取り消す
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  APP_NAME: "terahid"
+  # バンドル ID（.app の組み立てを足すときに scripts/bundle.sh で使う）: com.ikotera.terahid
+
+jobs:
+  build:
+    runs-on: macos-latest # Apple Silicon（arm64）。公開リポジトリでは無料
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable # このリポジトリはタグではなくブランチ（stable）で版を選ぶ運用
+        with:
+          components: clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: テスト
+        run: cargo test --workspace --locked
+
+      - name: clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      # S0 で GUI の技術を決めた後に足す:
+      #   - リリースビルド（cargo build --release --locked）
+      #   - パッケージング（scripts/bundle.sh で dist/${APP_NAME}.app を作り、ditto -c -k で zip にする）
+      #   - actions/upload-artifact@v7（retention-days: 7、if-no-files-found: error）
