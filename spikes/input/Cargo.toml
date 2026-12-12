@@ -1,0 +1,15 @@
+# S0 の試作: 入力のフックの候補（CGEventTap の listen-only／能動、IOHIDManager の非専有、ホットキーの登録の可否）。
+# 専有（seize）・再注入・仮想 HID は試作しない（利用者の入力を止める危険があるため。docs/steps/S0.md）。
+# 製品ではない。ワークスペースの外（空の [workspace]）に置き、cargo test の対象にしない。
+[package]
+name = "spike-input"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

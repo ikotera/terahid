@@ -15,6 +15,8 @@
 
 ## S0 の計画
 
+**完了（v0.2.0）。結果は [S0.md](S0.md)、計測値は [../measurements.md](../measurements.md)。** 以下は計画時の記述（試作の範囲は、専有＋再注入・仮想 HID を試作しない形に変えた。理由は S0.md §4.2）。
+
 出典: docs/research/layer-viewer-and-kb.md の (e)「S0 で作って測るべきもの」。手元の Mac で測る（入力のフック・常駐のメモリは Actions では測れない）。計測の素材はスクラッチに作り、終わったら消す。
 
 1. **GUI の候補**: 空のメニューバー常駐＋フォーカスを奪わない最前面の小窓＋IME の入力欄（ランチャーの検索欄を想定）を、(a) objc2 の AppKit 直接、(b) Swift AppKit＋Rust コア（C ABI）、(c) GPUI で作る。phys_footprint（`footprint`）・起動から最初の描画まで（環境変数 `TERAHID_MEASURE=1`）・無操作時の CPU（`ps -o time=` の 10 秒の増分）・バイナリサイズを測る。小窓がフォーカスを奪わないこと、IME で日本語が入ることを確かめる。

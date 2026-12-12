@@ -1,0 +1,17 @@
+# S0 の試作 (2): Swift の薄い GUI ＋ Rust コア（C ABI）。Rust 側は静的ライブラリ。
+[package]
+name = "spike-core"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[lib]
+crate-type = ["staticlib"]
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

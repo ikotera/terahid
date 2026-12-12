@@ -19,6 +19,7 @@
 !/crates/
 !/scripts/
 !/docs/
+!/spikes/
 
 # ---- 許可した中で無視するもの ----
 # 既存アプリの設定の詳細（個人の情報を含む）・画面キャプチャなど、公開しない手元の資料
@@ -27,3 +28,8 @@
 /dist
 .DS_Store
 node_modules/
+# S0 の試作（spikes/<候補>/）のビルドの成果物と、計測で撮った画像（commit しない）
+spikes/**/target/
+spikes/**/*.png
+spikes/**/*.jsonl
+__pycache__/

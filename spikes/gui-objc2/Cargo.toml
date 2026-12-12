@@ -1,0 +1,20 @@
+# S0 の試作: objc2 で AppKit を直接（PLAN.md §1.3・docs/steps/S0.md）。
+# 製品ではない。ワークスペースの外（空の [workspace]）に置き、cargo test の対象にしない。
+[package]
+name = "spike-gui-objc2"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+objc2 = "0.6.4"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+objc2-core-foundation = "0.3.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true

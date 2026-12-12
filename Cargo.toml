@@ -5,10 +5,12 @@ resolver = "2"
 members = ["crates/terahid-core"]
 # GUI を含まないクレートだけを既定のビルド・テスト対象にする（cargo test を速く保つ）
 default-members = ["crates/terahid-core"]
+# S0 の試作は独立したパッケージ（それぞれ空の [workspace] を持つ）。cargo test・既定のビルドに入れない
+exclude = ["spikes"]
 
 [workspace.package]
 # 版の唯一の正本。scripts/bump_version.sh で上げる（versioning.md）
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"

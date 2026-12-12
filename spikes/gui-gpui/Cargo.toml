@@ -1,0 +1,21 @@
+# S0 の試作 (3): GPUI（Rust のみ）。メニューバーの項目は GPUI に公開の API が無いので objc2 で作る。
+# 製品ではない。ワークスペースの外（空の [workspace]）に置き、cargo test の対象にしない。
+[package]
+name = "spike-gui-gpui"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+gpui = "=0.2.2"
+unicode-segmentation = "1"
+objc2 = "0.6.4"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
