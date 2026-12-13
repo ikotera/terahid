@@ -1,0 +1,17 @@
+[package]
+name = "terahid-cli"
+description = "terahid の設定の検証と、架空の入力列による試運転"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+terahid-core = { path = "../terahid-core" }
+serde = { version = "1", features = ["derive"] }
+toml = { version = "1", default-features = false, features = ["parse", "display", "serde"] }
+
+[lints]
+workspace = true

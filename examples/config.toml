@@ -1,0 +1,104 @@
+# すべて架空の設定。実機ではインストールせず、check / simulate で使用する。
+schema = 1
+default_layout = "jis"
+
+[app_groups]
+browsers = ["org.example.WindowFox*", "org.example.WindowBee"]
+
+[devices.demo]
+vendor = 4242
+product = 17
+serial = "demo-unit-b"
+pointer_multiplier = 0.8
+wheel_multiplier = 1.4
+
+[actions.next-tab]
+kind = "send-key"
+key = "tab"
+modifiers = ["ctrl"]
+
+[actions.previous-tab]
+kind = "send-key"
+key = "tab"
+modifiers = ["ctrl", "shift"]
+
+[actions.close-right]
+kind = "browser"
+operation = "close-tabs-right"
+
+[actions.close-right-key]
+kind = "send-key"
+key = "f9"
+modifiers = ["alt"]
+
+[actions.backspace]
+kind = "remap-key"
+key = "backspace"
+
+[gestures.thresholds]
+step = 6.0
+min_length = 18.0
+
+[gestures.shapes.next]
+directions = ["right"]
+
+[gestures.shapes.previous]
+directions = ["left"]
+
+[gestures.shapes.close-right]
+directions = ["up", "right"]
+
+[rules.launcher]
+trigger = { kind = "hotkey", key = "f8" }
+modifiers = ["shift", "alt"]
+action = "launcher"
+
+[rules.next-tab-button]
+trigger = { kind = "button", button = 9 }
+group = "browsers"
+action = "next-tab"
+
+[rules.next-tab-gesture]
+trigger = { kind = "gesture", button = 8, gesture = "next" }
+group = "browsers"
+action = "next-tab"
+
+[rules.previous-tab-gesture]
+trigger = { kind = "gesture", button = 8, gesture = "previous" }
+group = "browsers"
+action = "previous-tab"
+
+[rules.close-right-common]
+trigger = { kind = "gesture", button = 8, gesture = "close-right" }
+group = "browsers"
+action = "close-right"
+
+[rules.close-right-override]
+trigger = { kind = "gesture", button = 8, gesture = "close-right" }
+app = "org.example.WindowBee"
+action = "close-right-key"
+
+[rules.demo-remap]
+trigger = { kind = "key", key = "f7" }
+device = "demo"
+action = "backspace"
+
+[scroll.base]
+smooth = true
+half_life_ms = 32.0
+reversal_brake = 0.25
+invert_vertical = true
+shift_horizontal = true
+cmd_multiplier = 1.5
+
+[scroll.apps."org.example.WindowBee"]
+smooth = false
+speed_y = 1.2
+invert_vertical = false
+
+[cursor]
+drag_threshold = 3.0
+
+[cursor.acceleration]
+boost = 0.7
+knee = 150.0

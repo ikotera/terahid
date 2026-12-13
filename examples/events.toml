@@ -1,0 +1,28 @@
+# 例の設定から判定するだけで、ここにある動作は実行しない。
+[[events]]
+trigger = { kind = "hotkey", key = "f8" }
+modifiers = ["alt", "shift"]
+
+[[events]]
+trigger = { kind = "button", button = 9 }
+app = "org.example.WindowFoxDev"
+
+[[events]]
+drawing = { button = 8, points = [{ x = 0, y = 20 }, { x = 0, y = 0 }, { x = 20, y = 0 }] }
+app = "org.example.WindowFoxDev"
+
+[[events]]
+drawing = { button = 8, points = [{ x = 0, y = 20 }, { x = 0, y = 0 }, { x = 20, y = 0 }] }
+app = "org.example.WindowBee"
+
+[[events]]
+drawing = { button = 8, points = [{ x = 0, y = 0 }, { x = 1, y = 1 }] }
+app = "org.example.WindowBee"
+
+[[events]]
+trigger = { kind = "key", key = "f7" }
+device = { vendor = 4242, product = 17, serial = "demo-unit-b" }
+
+[[events]]
+trigger = { kind = "key", key = "f7" }
+device = { vendor = 4242, product = 17, serial = "demo-unit-a" }

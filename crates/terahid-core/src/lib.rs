@@ -1,7 +1,20 @@
 //! terahid のコア（GUI・OS に依存しない部分）。
-//!
-//! いまは版を返すだけ。設定のモデル・リマップの規則エンジン・ジェスチャー認識の
-//! 純ロジックは S1 で足す（PLAN.md §8）。
+
+mod config;
+mod curves;
+mod engine;
+mod gestures;
+mod input;
+mod platform;
+mod text;
+
+pub use config::*;
+pub use curves::*;
+pub use engine::*;
+pub use gestures::*;
+pub use input::*;
+pub use platform::*;
+pub use text::*;
 
 /// ワークスペースの版（`Cargo.toml` の `[workspace.package] version`）。
 /// 画面には常にこの値を表示する（PLAN.md §3）。
