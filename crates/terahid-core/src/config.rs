@@ -1,6 +1,6 @@
 use crate::{
     CursorSettings, Device, Engine, GestureConfig, Key, KeyboardLayout, Modifier, Modifiers, Phase,
-    ScrollConfig, Trigger,
+    SafetyConfig, ScrollConfig, Trigger,
 };
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fmt};
@@ -43,6 +43,8 @@ pub struct Config {
     pub gestures: GestureConfig,
     pub scroll: ScrollConfig,
     pub cursor: CursorSettings,
+    /// 緊急停止・自動的な素通しの設定（S2）。
+    pub safety: SafetyConfig,
 }
 
 impl Default for Config {
@@ -57,6 +59,7 @@ impl Default for Config {
             gestures: GestureConfig::default(),
             scroll: ScrollConfig::default(),
             cursor: CursorSettings::default(),
+            safety: SafetyConfig::default(),
         };
         config.insert_defaults();
         config

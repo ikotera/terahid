@@ -1,0 +1,27 @@
+[package]
+name = "terahid-app"
+description = "terahid の常駐アプリ（メニューバー。S2 では素通しと安全策だけ。PLAN.md §8）"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "terahid"
+path = "src/main.rs"
+
+[dependencies]
+terahid-core = { path = "../terahid-core" }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+terahid-mac = { path = "../terahid-mac" }
+libc = "0.2"
+dispatch2 = "0.3.1"
+objc2 = "0.6.4"
+objc2-app-kit = "0.3.2"
+objc2-foundation = "0.3.2"
+
+[lints]
+workspace = true

@@ -7,6 +7,7 @@ pub struct Key(u16);
 
 impl Key {
     pub const SPACE: Self = Self(0x2c);
+    pub const ESCAPE: Self = Self(0x29);
     pub const VENDOR_FN: Self = Self(0x100);
 
     /// 標準キーボード用途。ベンダー固有の fn は `VENDOR_FN` で表す。
@@ -92,6 +93,7 @@ impl fmt::Display for Key {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match *self {
             Self::SPACE => f.write_str("space"),
+            Self::ESCAPE => f.write_str("escape"),
             Self::VENDOR_FN => f.write_str("fn"),
             Self(0x3a..=0x45) => write!(f, "f{}", self.0 - 0x39),
             Self(0x68..=0x73) => write!(f, "f{}", self.0 - 0x5b),

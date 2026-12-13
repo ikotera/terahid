@@ -77,6 +77,7 @@ impl<'a> Engine<'a> {
         }
         config.scroll.validate()?;
         config.cursor.validate()?;
+        config.safety.validate()?;
         validate_devices(config)?;
         validate_actions(config)?;
         let gestures = GestureIndex::compile(&config.gestures)?;

@@ -2,10 +2,11 @@
 # terahid.app を組み立てる（dist/terahid.app）。必要なら /Applications に入れる。
 #
 #   scripts/bundle.sh            # dist/terahid.app を作る
+#   BUNDLE_DIR=target/handson scripts/bundle.sh   # 置き場を変える（立ち会い用。/Applications には入れない）
 #   scripts/bundle.sh --install  # 作ってから /Applications に入れる（動いていれば終了させてから置き換える）
 #
-# いまの GUI は S0 の試作（spikes/gui-objc2。objc2 で AppKit を直接）。製品の GUI クレート（S3）ができたら
-# GUI_MANIFEST を差し替える。版は Cargo.toml の [workspace.package] version から取る。
+# 組み立てるのは製品の常駐アプリ（crates/terahid-app。S2 から。objc2 で AppKit を直接）。
+# 版は Cargo.toml の [workspace.package] version から取る。
 # 出自: dotfiles/shared-references/dev/templates/scripts/bundle.sh（アイコン生成は未実装なので省いた）
 set -euo pipefail
 
@@ -14,23 +15,24 @@ cd "$(dirname "$0")/.."
 # ---- プロジェクトごとの設定 ----
 NAME="terahid"
 BUNDLE_ID="com.ikotera.terahid"
-GUI_MANIFEST="spikes/gui-objc2/Cargo.toml"   # S3 で製品の GUI クレートに替える
-GUI_BIN="spike-gui-objc2"                    # 同上（実行ファイル名）
+PACKAGE="terahid-app"                        # 常駐アプリのクレート
+BIN="terahid"                                # 実行ファイル名（[[bin]] name）
 MIN_MACOS=13.0
 CATEGORY=public.app-category.utilities
 # --------------------------------
 
 VERSION=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
-APP=dist/$NAME.app
-TARGET_DIR="$(dirname "$GUI_MANIFEST")/target"
+APP="${BUNDLE_DIR:-dist}/$NAME.app"
 
 echo "==> $NAME $VERSION をビルド"
-cargo build --release --locked --manifest-path "$GUI_MANIFEST" --target-dir "$TARGET_DIR"
+cargo build --release --locked -p "$PACKAGE"
+# 成果物の置き場（~/.cargo/config の build.target-dir 等で変わりうるので cargo に聞く）
+TARGET_DIR="$(cargo metadata --format-version 1 --no-deps --locked | python3 -c 'import json,sys; print(json.load(sys.stdin)["target_directory"])')"
 
 echo "==> $APP を作る"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$TARGET_DIR/release/$GUI_BIN" "$APP/Contents/MacOS/$NAME"
+cp "$TARGET_DIR/release/$BIN" "$APP/Contents/MacOS/$NAME"
 
 # LSUIElement: Dock に出ないメニューバー常駐アプリ
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -61,7 +63,7 @@ if [[ -z "$IDENTITY" ]]; then
   echo "    注意: 署名用の証明書が無いためアドホックで署名する"
   IDENTITY="-"
 fi
-echo "==> 署名: ${IDENTITY%%:*}"
+if [[ "$IDENTITY" == "-" ]]; then echo "==> 署名: アドホック"; else echo "==> 署名: ${IDENTITY%%:*}"; fi
 codesign --force --deep --sign "$IDENTITY" "$APP"
 codesign --verify --deep --strict "$APP"
 echo "==> 作成: ${APP}（$(du -sh "$APP" | cut -f1)）"

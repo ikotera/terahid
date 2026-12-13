@@ -24,6 +24,7 @@
 /examples/*
 !/examples/config.toml
 !/examples/events.toml
+!/examples/s2-handson.toml
 
 # ---- 許可した中で無視するもの ----
 # 既存アプリの設定の詳細（個人の情報を含む）・画面キャプチャなど、公開しない手元の資料

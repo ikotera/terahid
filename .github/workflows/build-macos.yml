@@ -54,7 +54,7 @@ jobs:
       - name: clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
-      # .app の組み立て（S0）。いまの GUI は spikes/gui-objc2 の試作。S3 で製品の GUI クレートに替える（scripts/bundle.sh の GUI_MANIFEST）。
+      # .app の組み立て。S2 から製品の常駐アプリ（crates/terahid-app）を組み立てる（scripts/bundle.sh）。
       # upload-artifact は実行権限を保持しないため、ditto で zip にしてから上げる。
       - name: パッケージング（.app）
         run: |

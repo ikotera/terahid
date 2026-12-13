@@ -1,0 +1,31 @@
+# S2 の立ち会い用の設定（すべて架空・dry-run。S2 では規則を評価して件数を数えるだけで、何も書き換えない）。
+# 起動: terahid --config examples/s2-handson.toml --hotkeys --auto-exit-secs 120
+schema = 1
+
+# ランチャーの既定（cmd+space）は Raycast の持ち物なので、立ち会いの間は別の組み合わせに替える。
+# --hotkeys を付けた時だけ登録される（許可は不要）。押すと events.log に Hotkey(1) が残り、素通しのままになる。
+[rules.launcher]
+trigger = { kind = "hotkey", key = "h" }
+modifiers = ["ctrl", "alt", "shift"]
+action = "launcher"
+
+# 次の 3 つは「決定の件数」を動かすための架空の規則。dry-run なので実際には何も起きない。
+[rules.demo-scroll-up]
+trigger = { kind = "scroll", direction = "up" }
+action = "launcher"
+
+[rules.demo-scroll-down]
+trigger = { kind = "scroll", direction = "down" }
+action = "launcher"
+
+[rules.demo-right-click]
+trigger = { kind = "button", button = 2 }
+action = "launcher"
+
+# 安全策の既定値（省略してよい。変えるときの参考）
+[safety]
+emergency_stop = { key = "escape", modifiers = ["ctrl", "alt", "cmd", "shift"] }
+callback_budget_us = 1000
+slow_streak = 16
+tap_disable_limit = 3
+tap_disable_window_secs = 10

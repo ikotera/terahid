@@ -6,6 +6,7 @@ mod engine;
 mod gestures;
 mod input;
 mod platform;
+mod safety;
 mod text;
 
 pub use config::*;
@@ -14,6 +15,7 @@ pub use engine::*;
 pub use gestures::*;
 pub use input::*;
 pub use platform::*;
+pub use safety::*;
 pub use text::*;
 
 /// ワークスペースの版（`Cargo.toml` の `[workspace.package] version`）。

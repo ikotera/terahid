@@ -1,7 +1,7 @@
 # terahid 計画書（PLAN）
 
 - 作成日: 2026-12-13
-- 状態: S1（OS 非依存コアと CLI）が完了。次は S2（入力の基盤と安全策）。GUI は objc2 で確定（§9.1 Q11）。キー出力方式は §9.2 Q12。
+- 状態: S1（OS 非依存コアと CLI）が完了。S2（入力の基盤と安全策）は**作業中**（実機以外は完了。残りは利用者の立ち会い）。GUI は objc2 で確定（§9.1 Q11）。キー出力方式は §9.2 Q12。
 - 現在の版: v0.3.0（§10）
 - 参照アプリ（機能ごと。§3）: キーボードのリマップ＝Karabiner-Elements、マウスのボタン・描画ジェスチャー＝BetterTouchTool（BTT）、スクロール・カーソル＝BetterMouse、ランチャー＝Raycast、キーボードの小窓とキーマップの編集＝Layer Viewer（layer-viewer-mac）、設定画面＝macOS の「システム設定（System Settings）」
 - 参考実装: layer-viewer-mac（自作。Swift。`~/Github/zmk-sofle/layer-viewer-mac/`、引継書 `TERAHID-HANDOVER.md`）、mouse-dict-ocr（自作。Rust＋objc2。メニューバー常駐・許可の案内・ログイン時の起動）。外部の OSS のコードは今のところ流用しない
@@ -18,7 +18,7 @@
 | [docs/inventory.md](docs/inventory.md) | 既存 4 アプリの機能の棚卸し（63 件、ID は K・M・S・G・R）、重複・競合（D1〜D8）、実装の難所、常駐コストの実測（§5） |
 | [docs/research/layer-viewer-and-kb.md](docs/research/layer-viewer-and-kb.md) | layer-viewer-mac の機能・構成・入力の取り方、knowledge-base の関係ノート、技術の候補、未決事項の案 |
 | `~/Github/zmk-sofle/layer-viewer-mac/TERAHID-HANDOVER.md` | Layer Viewer → terahid の引継書（別リポジトリ。§2 機能一覧、§5 Rust への移植、§6 はまりどころ、§7 専有と観測、§9 移行の注意） |
-| [S1](docs/steps/S1.md)・[依存](docs/dependencies.md) | コア・設定形式・試運転・移行の確認 |
+| [S1](docs/steps/S1.md)・[S2](docs/steps/S2.md)・[S2 立ち会い](docs/steps/S2-handson.md)・[依存](docs/dependencies.md) | コア・設定形式・試運転・移行の確認／安全策と入力の基盤・実機の手順書 |
 | `.private/inventory/*.md` | 既存アプリの設定の詳細（機器の識別子・個人のアプリ名・パスなど）。**git に入れない**。各機能を実装するときにここを読んで設定値を写す |
 
 ---
@@ -51,7 +51,7 @@ S0（v0.2.0）で 3 つの GUI と入力のフックを試作して計測し、�
 - **ホットキー: Carbon `RegisterEventHotKey`**（許可不要）。cmd+space を登録できた。
 - **キーの入れ替え（S6）: `hidutil`（機器別の 1 対 1）＋能動の CGEventTap（全機器共通）を推奨（§9.2 Q12。立ち会い待ち）**。専有＋`CGEventPost` の再注入は入力を止める危険があり試作せず、Karabiner の資料では専有に root が必要なので、ユーザー権限で専有できるかを確かめるまで保留。仮想 HID（DriverKit）は使わない。
 - **常駐の形**: 単一のユーザー権限の常駐プロセス（メニューバー）。描画中のコールバックの遅れは S0 では測れていない。S2 で実物で測り、伸びるならフック専用のスレッドまたはプロセスに分ける。terahid-cli（設定の検証・試運転）は GUI と併用。
-- **ビルドのコマンド（予定）**: `cargo build --release -p terahid-app`（GUI のクレートは S3 で `crates/terahid-app` に作る）。`.app` は `scripts/bundle.sh`（`dist/terahid.app`。Apple Development の証明書で署名、無ければアドホック）、`scripts/bundle.sh --install` で `/Applications` に入れ替える。いまの `bundle.sh` は S0 の試作（`spikes/gui-objc2`）を組み立て、CI（`build-macos.yml`）も同じスクリプトで `.app` を作って upload する。
+- **ビルドのコマンド（予定）**: `cargo build --release -p terahid-app`（S2 で `crates/terahid-app` を作った）。`.app` は `scripts/bundle.sh`（`dist/terahid.app`、`BUNDLE_DIR` で置き場を変更。Apple Development の証明書で署名、無ければアドホック）、`scripts/bundle.sh --install` で `/Applications` に入れ替える。S2 から `bundle.sh` は製品の `terahid-app` を組み立て、CI（`build-macos.yml`）も同じスクリプトで `.app` を作って upload する。
 
 ### 1.4 前提知識（knowledge-base）
 
@@ -94,7 +94,7 @@ S0（v0.2.0）で 3 つの GUI と入力のフックを試作して計測し、�
 
 ## 5. 安全策
 
-詳細は [docs/spec.md](docs/spec.md) §5。入力を横取りするアプリなので、止まった・遅れた・設定を誤ったときにキーボードとマウスが使えなくなることを最も重い故障とする。要点: 緊急停止（設定で変えられない固定のキー）、イベントタップが止められたら再開し、続けば素通しに切り替える、専有した機器は異常終了で解放されることを確かめてから使う、押下を書き換えたキーは離した側も同じ規則で書き換える、設定の検証と前回の設定での継続、既存アプリの設定を切る前に退避と了解、キーマップの編集は計画→控え→記録→実行→取り消し、打鍵の記録・クリップボード履歴は公開リポジトリに入れない。
+詳細は [docs/spec.md](docs/spec.md) §5。入力を横取りするアプリなので、止まった・遅れた・設定を誤ったときにキーボードとマウスが使えなくなることを最も重い故障とする。要点: 緊急停止（設定で変えられる。既定 ctrl+alt+cmd+shift+escape）、イベントタップが止められたら再開し、続けば素通しに切り替える、専有した機器は異常終了で解放されることを確かめてから使う、押下を書き換えたキーは離した側も同じ規則で書き換える、設定の検証と前回の設定での継続、既存アプリの設定を切る前に退避と了解、キーマップの編集は計画→控え→記録→実行→取り消し、打鍵の記録・クリップボード履歴は公開リポジトリに入れない。
 
 ---
 
@@ -261,14 +261,14 @@ S0（v0.2.0）で 3 つの GUI と入力のフックを試作して計測し、�
 terahid/                     Cargo ワークスペース
 ├── crates/terahid-core/     GUI・OS 非依存のコア（設定のモデル・規則エンジン・ジェスチャー認識・曲線・
 │                            Layer Viewer の解釈と編集の履歴・画面の文言の辞書）
-├── crates/terahid-mac/      macOS 固有（CGEventTap・IOHIDManager・CGEventPost・最前面のアプリ・AppleScript の呼び出し・
+├── crates/terahid-mac/      macOS 固有（S2: CGEventTap・IOHIDManager・ホットキー・TCC。後に CGEventPost・最前面のアプリ・AppleScript の呼び出し・
 │                            Spotlight の検索・TCC）。将来 terahid-win・terahid-linux を並べる
 ├── crates/terahid-cli/      設定の検証・規則の試運転・計測
-└── crates/terahid-app/      macOS の GUI（objc2 の AppKit 直接、S3 で追加）
+└── crates/terahid-app/      macOS の常駐アプリ（objc2 の AppKit 直接。S2 でメニューバーの最小の器を追加、S3 で拡充）
 ```
 
 - 依存の向き: GUI → terahid-mac → terahid-core、terahid-cli → terahid-core。
-- 既定のビルド対象（`default-members`）は GUI を含まないクレートにする。S1 で `terahid-core` と `terahid-cli` を対象にした。
+- 既定のビルド対象（`default-members`）は S1 で `terahid-core`・`terahid-cli`、S2 で `terahid-mac`・`terahid-app` を足した（macOS 以外では空のクレート）。
 - S1 ではコアの分割はせず、機能ごとにモジュールを分けた。依存とライセンスは [別紙](docs/dependencies.md)。
 
 ### 8.2 ステップ一覧
@@ -279,7 +279,7 @@ terahid/                     Cargo ワークスペース
 |---|---|---|---|---|---|
 | S0 | 【完了】土台の計測と技術の確定 | R-010 | GUI・入力フックの試作と比較、技術の暫定採用、組み立ての自動化。[結果・受け入れ記録](docs/steps/S0.md) | なし | 0.2.0 |
 | S1 | 【完了】OS 非依存コア・CLI（GUI 無し）。[詳細・受け入れ](docs/steps/S1.md) | R-011・R-022・R-030・R-032・R-036・R-072・R-074・R-076・R-077 | 設定の検証・変更、規則・認識・曲線のテスト、CLI の入力列の試運転、規則 p99 ≤ 1 ms | なし | 0.3.0 |
-| S2 | 安全策と入力の基盤（GUI 無し）: 素通しだけの常駐プロセス、緊急停止、自動的な素通し、押しっぱなしの防止、許可の判定、設定の再読み込み | R-058・R-071 | 素通しで 1 日使って入力の欠け・遅れが無い。タップを止める・コールバックを遅らせる・プロセスを強制終了する試験で、入力が数秒以内に素通しに戻る。無操作時の CPU・メモリが §11.1 以内 | なし | 0.4.0 |
+| S2 | **作業中（実機以外は完了。残り: 立ち会いでの確認、[docs/steps/S2-handson.md](docs/steps/S2-handson.md)）。[詳細](docs/steps/S2.md)** 安全策と入力の基盤: 素通しだけの常駐プロセス、緊急停止、自動的な素通し、押しっぱなしの防止、許可の判定、設定の再読み込み | R-058・R-071 | 素通しで 1 日使って入力の欠け・遅れが無い。タップを止める・コールバックを遅らせる・プロセスを強制終了する試験で、入力が数秒以内に素通しに戻る。無操作時の CPU・メモリが §11.1 以内 | なし | 0.4.0 |
 | S3 | 常駐の器とマウスのボタン: メニューバー（版・一時停止・設定ファイルを開く・終了）、ログイン時の起動、許可の案内、画面の確認用の起動、追加ボタンの割り当て | R-023〜R-028・R-056〜R-058・R-070・R-072 | 各ボタンが参照アプリと同じ動作をする（アプリ別を含む）。ボタン→動作の表に重複が無い。`/Applications` に入れ替えて 1 日使う | Karabiner のマウスボタンの複合ルール（M1〜M3）と機器別のボタンの変換（M4）、BTT のマウスのトリガー（M7・M8） | 0.5.0 |
 | S4 | 描画ジェスチャー: ボタン押下中の軌跡の認識、ブラウザ共通の定義＋アプリ別の差分、タブの操作（右／左を閉じる） | R-036〜R-039 | 6 種の図形が参照アプリと同等に認識される（誤認識の数を記録）。4 つのブラウザで動作。描画中もポインタが遅れない | BTT のブラウザ別の描画ジェスチャー（G1〜G4。24 件） | 0.6.0 |
 | S5 | スクロールとカーソル: スムーズスクロール、縦の反転、カーソル加速、アプリ別の調整、修飾キー併用、ドラッグのしきい値、機器別の倍率 | R-029〜R-035 | BetterMouse と並べて同じ操作の感触を利用者が確かめる。反転・倍率が二重に掛からない（D2・D4）。スクロール中の CPU が §11.1 以内 | BetterMouse を終了（ログイン項目から外す）、Karabiner の機器別のポインタ倍率（M6）、BTT の通常マウスの反転の設定の確認 | 0.7.0 |
@@ -380,7 +380,7 @@ terahid/                     Cargo ワークスペース
 
 ### 11.2 計測記録
 
-集計と生の条件は [計測記録](docs/measurements.md)。S0 の初回描画・起動は高負荷で判定不能。能動タップと機器別の受信は自然イベントがなく未計測。S1 の規則評価は p99 584 ns（131 規則・20 万回）。フック全体は未測定。
+集計と生の条件は [計測記録](docs/measurements.md)。S0 の初回描画・起動は高負荷で判定不能。能動タップと機器別の受信は自然イベントがなく未計測。S1 の規則評価は p99 584 ns（131 規則・20 万回）。S2 の能動タップ全体（規則評価込み）は立ち会いで計測（[手順書](docs/steps/S2-handson.md)）。
 
 
 ---
@@ -409,13 +409,10 @@ terahid/                     Cargo ワークスペース
 
 ## 13. 変更履歴
 
-版を伴わない計画の変更を記す。実装と一緒に変えた内容は §10 とステップの詳細へ。
+版を伴わない計画の変更を記す。実装と一緒に変えた内容は §10 とステップの詳細へ。古い分は [docs/steps/plan-changes.md](docs/steps/plan-changes.md)。
 
 | 日付 | 内容 |
 |---|---|
-| 2026-12-13 | 初版作成。未回答だった 4 問（GUI の表記の言語・移行の進め方・優先度・layer-viewer-mac の扱い）への利用者の回答を §9.1 Q4〜Q7 に反映 |
-| 2026-12-13 | 計画: Raycast を最小のランチャーに縮小（R-075 追加、R-043〜R-053 保留、S8〜S10 を 1 ステップに統合）。Q22〜Q24・Q26・Q28 の回答を反映、Q31 追加。版は据え置き |
-| 2026-12-13 | 計画: ランチャーの既定を cmd+space に変更（R-076）、ショートカットは自由に変更可能（R-077）、ファイル検索は保留で確定（Q31）、最小のランチャーの中身を利用者が承認（Q19）。R-041・S1・S7・S8・Q26・Q28 を直し、PLAN.md が 60 KB を超えたので §1.4 を docs/prerequisites.md に移した。版は据え置き |
-| 2026-12-13 | S0 完了（v0.2.0）。技術を確定（§1.3）、§6・§8.2・§9（Q11・Q12・Q20・Q28）・§10・§11.2・§12 を更新。S0 の詳細は docs/steps/S0.md、計測は docs/measurements.md に分けた。PLAN.md が 60 KB を超えたため §4・§5 を docs/spec.md に移した |
 | 2026-12-13 | 完了済みの S0 の受け入れ記録と計測の集計を別紙へ移動。§12 の候補は未処理のため維持。版は据え置き |
 | 2026-12-13 | 利用者の決定を受け、objc2 の AppKit 直接を採用する方針を確定（§1.3・§9.1 Q11）。版は据え置き |
+| 2026-12-13 | S2 作業中: terahid-mac・terahid-app・安全策を実装（実機以外は完了）。緊急停止は設定で変えられる形に（spec §5）。§13 の古い履歴を docs/steps/plan-changes.md に移した。版は据え置き（立ち会い後に 0.4.0） |
